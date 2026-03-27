@@ -1,5 +1,6 @@
 import type {
     HistoryPoint,
+    RegionHistoryPoint,
     SimulationConfig,
     World,
     WorldStats,
@@ -40,16 +41,33 @@ const createHistoryPoint = (tick: number, stats: WorldStats): HistoryPoint => {
     };
 };
 
+const createRegionHistoryPoints = (
+    tick: number,
+    regions: World["regions"]
+): RegionHistoryPoint[] => {
+    return regions.map((region) => ({
+        tick,
+        regionId: region.id,
+        regionName: region.name,
+        population: region.population,
+        food: region.food,
+        energy: region.energy,
+        industry: region.industry,
+        stability: region.stability,
+        tech: region.tech,
+    }));
+};
+
 export const stepWorld = (
     world: World,
     config: SimulationConfig
 ): World => {
     const nextTick = world.tick + 1;
-    const modifiers = getPolicyModifiers(world.activePolicy);
 
-    const updatedRegions = world.regions.map((region) =>
-        updateRegion(region, config, modifiers)
-    );
+    const updatedRegions = world.regions.map((region) => {
+        const modifiers = getPolicyModifiers(region.activePolicy);
+        return updateRegion(region, config, modifiers);
+    });
 
     const eventResult = maybeApplyRandomEvents(
         updatedRegions,
@@ -62,14 +80,19 @@ export const stepWorld = (
         regions: eventResult.regions,
         eventLog: [...eventResult.newEvents, ...world.eventLog].slice(0, 12),
         history: world.history,
-        activePolicy: world.activePolicy,
+        regionHistory: world.regionHistory,
     };
 
     const stats = calculateWorldStats(nextWorldBase);
     const nextHistoryPoint = createHistoryPoint(nextTick, stats);
+    const nextRegionHistoryPoints = createRegionHistoryPoints(
+        nextTick,
+        nextWorldBase.regions
+    );
 
     return {
         ...nextWorldBase,
         history: [...world.history, nextHistoryPoint].slice(-30),
+        regionHistory: [...world.regionHistory, ...nextRegionHistoryPoints].slice(-120),
     };
 };

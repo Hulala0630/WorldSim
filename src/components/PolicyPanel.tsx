@@ -3,6 +3,7 @@ import type { PolicyType } from "../simulation/types";
 
 type Props = {
     activePolicy: PolicyType;
+    regionName: string | null;
     onChangePolicy: (policy: PolicyType) => void;
 };
 
@@ -14,12 +15,12 @@ const policies: PolicyType[] = [
     "stability_first",
 ];
 
-function PolicyPanel({ activePolicy, onChangePolicy }: Props) {
+function PolicyPanel({ activePolicy, regionName ,onChangePolicy }: Props) {
     return (
         <div style={panelStyle}>
-            <h2 style={{ marginTop: 0 }}>Policy Panel</h2>
+            <h2 style={{ marginTop: 0 }}>Region Policy</h2>
             <p style={{ marginTop: 0, color: "#4b5563" }}>
-                Choose a strategic policy to influence world evolution.
+                {regionName ? `Policy for ${regionName}` : "Choose a strategic policy to influence world evolution."}
             </p>
 
             <div style={{ display: "grid", gap: 10 }}>

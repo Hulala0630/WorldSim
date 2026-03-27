@@ -1,13 +1,11 @@
-import { getPolicyLabel } from "../simulation/policies";
-import type { PolicyType, WorldStats } from "../simulation/types";
+import type { WorldStats } from "../simulation/types";
 
 type Props = {
     tick: number;
     stats: WorldStats;
-    activePolicy: PolicyType;
 };
 
-function StatsPanel({ tick, stats, activePolicy }: Props) {
+function StatsPanel({ tick, stats }: Props) {
     return (
         <div
             style={{
@@ -21,7 +19,6 @@ function StatsPanel({ tick, stats, activePolicy }: Props) {
         >
             <h2 style={{ marginTop: 0 }}>Global Stats</h2>
             <p>Tick: {tick}</p>
-            <p>Active Policy: {getPolicyLabel(activePolicy)}</p>
             <p>Total Population: {stats.totalPopulation.toFixed(0)}</p>
             <p>Total Food: {stats.totalFood.toFixed(0)}</p>
             <p>Total Energy: {stats.totalEnergy.toFixed(0)}</p>

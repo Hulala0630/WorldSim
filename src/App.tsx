@@ -3,6 +3,7 @@ import ControlPanel from "./components/ControlPanel";
 import EventLogPanel from "./components/EventLogPanel";
 import PolicyPanel from "./components/PolicyPanel";
 import RegionDetail from "./components/RegionDetail";
+import RegionTrendPanel from "./components/RegionTrendPanel";
 import StatsPanel from "./components/StatsPanel";
 import TrendChartPanel from "./components/TrendChartPanel";
 import WorldGrid from "./components/WorldGrid";
@@ -41,6 +42,13 @@ function App() {
   const selectedRegion =
     world.regions.find((region) => region.id === selectedRegionId) ?? null;
 
+  const selectedRegionHistory = useMemo(() => {
+    if (!selectedRegionId) return [];
+    return world.regionHistory.filter(
+      (point) => point.regionId === selectedRegionId
+    );
+  }, [world.regionHistory, selectedRegionId]);
+
   const handleStep = () => {
     setWorld((prev) => stepWorld(prev, config));
   };
@@ -52,9 +60,15 @@ function App() {
   };
 
   const handleChangePolicy = (policy: PolicyType) => {
+    if (!selectedRegionId) return;
+
     setWorld((prev) => ({
       ...prev,
-      activePolicy: policy,
+      regions: prev.regions.map((region) =>
+        region.id === selectedRegionId
+          ? { ...region, activePolicy: policy }
+          : region
+      ),
     }));
   };
 
@@ -70,7 +84,7 @@ function App() {
     >
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
         <h1 style={{ marginTop: 0 }}>🌍 WorldSim v0.1</h1>
-        <p>区域系统仿真沙盘的第一版，现已加入随机事件、趋势图与政策系统。</p>
+        <p>区域系统仿真沙盘，现已支持按地区配置政策与区域趋势分析。</p>
 
         <ControlPanel
           isRunning={isRunning}
@@ -80,11 +94,7 @@ function App() {
           onReset={handleReset}
         />
 
-        <StatsPanel
-          tick={world.tick}
-          stats={stats}
-          activePolicy={world.activePolicy}
-        />
+        <StatsPanel tick={world.tick} stats={stats} />
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 20 }}>
           <TrendChartPanel history={world.history} />
@@ -109,8 +119,13 @@ function App() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <RegionDetail region={selectedRegion} />
+            <RegionTrendPanel
+              regionName={selectedRegion?.name ?? null}
+              history={selectedRegionHistory}
+            />
             <PolicyPanel
-              activePolicy={world.activePolicy}
+              activePolicy={selectedRegion?.activePolicy ?? "none"}
+              regionName={selectedRegion?.name ?? null}
               onChangePolicy={handleChangePolicy}
             />
           </div>

@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.DS_Store
 
 # Editor directories and files
 .vscode/*

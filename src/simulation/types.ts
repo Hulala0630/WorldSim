@@ -1,3 +1,10 @@
+export type PolicyType =
+    | "none"
+    | "agriculture_subsidy"
+    | "energy_investment"
+    | "industrial_priority"
+    | "stability_first";
+
 export type Region = {
     id: string;
     name: string;
@@ -7,6 +14,7 @@ export type Region = {
     industry: number;
     stability: number;
     tech: number;
+    activePolicy: PolicyType;
 };
 
 export type SimulationEventType =
@@ -46,19 +54,24 @@ export type HistoryPoint = {
     averageTech: number;
 };
 
-export type PolicyType =
-    | "none"
-    | "agriculture_subsidy"
-    | "energy_investment"
-    | "industrial_priority"
-    | "stability_first";
+export type RegionHistoryPoint = {
+    tick: number;
+    regionId: string;
+    regionName: string;
+    population: number;
+    food: number;
+    energy: number;
+    industry: number;
+    stability: number;
+    tech: number;
+};
 
 export type World = {
     regions: Region[];
     tick: number;
     eventLog: SimulationEvent[];
     history: HistoryPoint[];
-    activePolicy: PolicyType;
+    regionHistory: RegionHistoryPoint[];
 };
 
 export type SimulationConfig = {

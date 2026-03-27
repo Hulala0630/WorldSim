@@ -18,7 +18,7 @@ export const getPolicyLabel = (policy: PolicyType): string => {
 export const getPolicyDescription = (policy: PolicyType): string => {
     switch (policy) {
         case "none":
-            return "The world runs without strategic intervention.";
+            return "The region runs without strategic intervention.";
         case "agriculture_subsidy":
             return "Boosts food output and slightly improves social stability.";
         case "energy_investment":
